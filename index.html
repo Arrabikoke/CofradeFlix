@@ -1,0 +1,55 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CofradeFlix</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0b0f"><link rel="icon" href="icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0f;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px 14px 110px}h1{font-size:34px;margin:4px 0 2px;letter-spacing:-.5px}.y{color:#ffc400}.sub{color:#aaa;margin:0 0 18px}.day{font-size:22px;margin:28px 0 10px}.herm{font-size:18px;margin:18px 0 8px;color:#ffd54a}.year{color:#bbb;margin:14px 0 8px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.card{background:#17171f;border-radius:16px;overflow:hidden;cursor:pointer}.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#222}.meta{padding:9px}.meta b{display:block;font-size:14px;line-height:1.25}.tags{color:#aaa;font-size:12px;margin-top:5px;line-height:1.5}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{border:1px solid #333;background:#17171f;color:#ddd;border-radius:999px;padding:8px 12px;cursor:pointer}.chip.on{background:#ffc400;color:#111;border-color:#ffc400;font-weight:700}#fab{position:fixed;right:20px;bottom:24px;width:64px;height:64px;border-radius:50%;border:0;background:#ffc400;color:#111;font-size:38px;line-height:1;box-shadow:0 8px 24px #0009;cursor:pointer;z-index:5}dialog{border:0;border-radius:20px;background:#17171f;color:#fff;width:min(94vw,480px);padding:20px}dialog::backdrop{background:#000a}label{display:block;margin:12px 0 5px;color:#ccc;font-size:14px}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#0f0f15;color:#fff;font-size:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;cursor:pointer}.primary{background:#ffc400;color:#111;width:100%;margin-top:18px}.ghost{background:#262632;color:#fff}.danger{background:#5a1d1d;color:#ffb4b4}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}.empty{color:#999;background:#14141b;border:1px dashed #333;border-radius:16px;padding:22px;text-align:center}.small{font-size:13px;color:#999}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}</style></head><body>
+<h1><span class="y">Cofrade</span>Flix <svg width="30" height="30" viewBox="0 0 24 24" fill="#e3b959" style="vertical-align:-4px"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></h1><p class="sub">Tus vídeos de Semana Santa, ordenados.</p>
+<div class="filters" id="filters"></div><main id="app"></main>
+<div class="toolbar"><button class="btn ghost" id="exportBtn">Exportar copia</button><label class="btn ghost" style="margin:0">Importar copia<input id="importFile" type="file" accept="application/json" hidden></label></div>
+<button id="fab" aria-label="Añadir vídeo">+</button>
+<dialog id="dlg"><form method="dialog" id="form"><h2 id="dlgTitle" style="margin-top:0">Añadir vídeo</h2>
+<label>Enlace de YouTube</label><input id="url" required placeholder="Pega aquí el enlace">
+<label>Título (opcional)</label><input id="title" placeholder="Ej. Salida 2025">
+<div class="row"><div><label>Día</label><select id="dia"></select></div><div><label>Hermandad</label><input id="hermandad" required list="herms" placeholder="Ej. San Pablo"><datalist id="herms"></datalist></div></div>
+<div class="row"><div><label>Año</label><input id="year" type="number" min="1900" max="2100" required></div><div><label>Paso</label><select id="paso"><option value="cristo">Cristo</option><option value="virgen">Virgen</option><option value="misterio">Misterio</option><option value="ambos">Ambos</option></select></div></div>
+<div class="row"><div><label>Luz</label><select id="luz"><option value="dia">Día</option><option value="atardecer">Atardecer</option><option value="noche">Noche</option></select></div><div><label>Momento</label><select id="momento"><option value="salida">Salida</option><option value="ida">Ida</option><option value="campana">Campana</option><option value="vuelta">Vuelta</option><option value="entrada">Entrada</option><option value="otro">Otro</option></select></div></div>
+<button class="btn primary" id="saveBtn" value="save">Guardar</button>
+<div class="actions"><button class="btn ghost" formnovalidate id="cancelBtn">Cancelar</button><button class="btn danger" formnovalidate id="deleteBtn" style="display:none">Borrar</button></div>
+</form></dialog>
+<script>
+const DIAS=[['viernes-dolores','Viernes de Dolores'],['sabado-pasion','Sábado de Pasión'],['domingo-ramos','Domingo de Ramos'],['lunes','Lunes Santo'],['martes','Martes Santo'],['miercoles','Miércoles Santo'],['jueves','Jueves Santo'],['madruga','Madrugá'],['viernes','Viernes Santo'],['sabado','Sábado Santo'],['resurreccion','Domingo de Resurrección'],['otro','Otro']];
+const L={cristo:'Cristo',virgen:'Virgen',misterio:'Misterio',ambos:'Ambos',dia:'Día',atardecer:'Atardecer',noche:'Noche',salida:'Salida',ida:'Ida',campana:'Campana',vuelta:'Vuelta',entrada:'Entrada',otro:'Otro'};
+let videos=JSON.parse(localStorage.getItem('cofradeflix')||'[]');let active=new Set();let editing=null;
+const $=id=>document.getElementById(id);
+$('dia').innerHTML=DIAS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('');$('year').value=new Date().getFullYear();
+const FILTERS=[['virgen','Virgen'],['cristo','Cristo'],['dia','Día'],['noche','Noche'],['salida','Salida'],['ida','Ida'],['campana','Campana'],['vuelta','Vuelta'],['entrada','Entrada']];
+function save(){localStorage.setItem('cofradeflix',JSON.stringify(videos))}
+function ytId(u){u=u.trim();let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/))([A-Za-z0-9_-]{11})/);if(m)return m[1];if(/^[A-Za-z0-9_-]{11}$/.test(u))return u;try{return new URL(u).searchParams.get('v')}catch(e){return null}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('filters').innerHTML=FILTERS.map(f=>`<button class="chip ${active.has(f[0])?'on':''}" onclick="toggleF('${f[0]}')">${f[1]}</button>`).join('')+(active.size?`<button class="chip" onclick="active.clear();render()">Quitar filtros</button>`:'');
+ $('herms').innerHTML=[...new Set(videos.map(v=>v.hermandad))].map(h=>`<option value="${esc(h)}">`).join('');
+ let list=videos.filter(v=>[...active].every(f=>[v.paso,v.luz,v.momento].includes(f)));
+ if(!videos.length){$('app').innerHTML='<div class="empty">Todavía no hay vídeos.<br>Dale al círculo con el + y pega tu primer enlace de YouTube.</div>';return}
+ if(!list.length){$('app').innerHTML='<div class="empty">Ningún vídeo cumple esos filtros.</div>';return}
+ let html='';
+ for(const [dia,label] of DIAS){let dv=list.filter(v=>v.dia===dia);if(!dv.length)continue;html+=`<h2 class="day">${label}</h2>`;
+  for(const h of [...new Set(dv.map(v=>v.hermandad))].sort()){html+=`<h3 class="herm">${esc(h)}</h3>`;
+   for(const y of [...new Set(dv.filter(v=>v.hermandad===h).map(v=>v.year))].sort((a,b)=>b-a)){html+=`<div class="year">${y}</div><div class="grid">`;
+    for(const v of dv.filter(v=>v.hermandad===h&&v.year===y)){html+=`<article class="card" onclick="openV('${v.id}')"><img loading="lazy" src="https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg" alt=""><div class="meta"><b>${esc(v.title||h+' '+y)}</b><div class="tags">${L[v.paso]} · ${L[v.luz]} · ${L[v.momento]}</div><div class="small">Toca para verlo en YouTube · Mantén pulsado para editar</div></div></article>`}
+    html+='</div>'}}}
+ $('app').innerHTML=html;
+ document.querySelectorAll('.card').forEach((c,i)=>{let t;const id=list[i]?.id;c.addEventListener('contextmenu',e=>{e.preventDefault();edit(id)});c.addEventListener('touchstart',()=>t=setTimeout(()=>edit(id),650),{passive:true});c.addEventListener('touchend',()=>clearTimeout(t))});
+}
+function toggleF(f){active.has(f)?active.delete(f):active.add(f);render()}
+function openV(id){let v=videos.find(x=>x.id===id);if(v)location.href='https://www.youtube.com/watch?v='+v.youtubeId}
+function openForm(v){editing=v?v.id:null;$('dlgTitle').textContent=v?'Editar vídeo':'Añadir vídeo';$('deleteBtn').style.display=v?'block':'none';
+ $('url').value=v?'https://youtu.be/'+v.youtubeId:'';$('title').value=v?.title||'';$('dia').value=v?.dia||'domingo-ramos';$('hermandad').value=v?.hermandad||'';$('year').value=v?.year||new Date().getFullYear();$('paso').value=v?.paso||'cristo';$('luz').value=v?.luz||'dia';$('momento').value=v?.momento||'salida';$('dlg').showModal()}
+function edit(id){openForm(videos.find(v=>v.id===id))}
+$('fab').onclick=()=>openForm(null);$('cancelBtn').onclick=e=>{e.preventDefault();$('dlg').close()};
+$('deleteBtn').onclick=e=>{e.preventDefault();if(confirm('¿Borrar este vídeo?')){videos=videos.filter(v=>v.id!==editing);save();$('dlg').close();render()}};
+$('form').addEventListener('submit',e=>{let id=ytId($('url').value);if(!id){e.preventDefault();alert('Ese enlace no parece de YouTube. Pégalo otra vez.');return}
+ let v={id:editing||Date.now().toString(),youtubeId:id,title:$('title').value.trim(),dia:$('dia').value,hermandad:$('hermandad').value.trim(),year:+$('year').value,paso:$('paso').value,luz:$('luz').value,momento:$('momento').value};
+ if(editing)videos=videos.map(x=>x.id===editing?v:x);else videos.push(v);save();render()});
+$('exportBtn').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(videos,null,2)],{type:'application/json'}));a.download='cofradeflix-copia.json';a.click()};
+$('importFile').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(Array.isArray(data)){videos=data;save();render();alert('Copia importada.')}}catch(_){alert('Ese archivo no vale.')}};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
