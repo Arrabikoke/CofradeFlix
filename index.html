@@ -43,6 +43,23 @@ dialog h2{font-size:1.875rem;font-weight:600;margin:0}.dhead{display:flex;justif
 .dactions{display:flex;gap:.75rem}.dactions .btn{flex:1;justify-content:center;padding:.9rem}.cancel{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:.9rem 1.25rem;font:inherit;cursor:pointer}
 .del{color:var(--danger);background:none;border:0;font:inherit;font-size:.875rem;cursor:pointer;margin-top:1rem;padding:0}
 
+.hermgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:1.1rem .6rem;margin:.6rem 0 1.4rem}
+.hermitem{position:relative;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:.3rem .1rem;border-radius:1rem}
+.hermitem:hover{background:rgba(232,201,138,.07)}
+.shield{position:relative;overflow:hidden;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.45rem;font-weight:700;border:2px solid;box-shadow:0 6px 18px rgba(0,0,0,.4);flex-shrink:0}
+.shield img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}
+.hermitem.on .shield{outline:2px solid var(--gold);outline-offset:3px}
+.hermname{font-size:12.5px;font-weight:600;line-height:1.25;text-align:center}
+.hermcount{font-size:11px;color:var(--faint);margin-top:-.3rem}
+.editsc{position:absolute;top:0;right:calc(50% - 44px);width:1.7rem;height:1.7rem;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center;z-index:2}
+.dayhead{display:flex;align-items:baseline;gap:.8rem;margin-top:1.2rem}.dayhead h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.5rem;color:var(--goldsoft);margin:0}.dayhead span{height:1px;flex:1;background:linear-gradient(90deg,rgba(227,185,89,.4),transparent)}
+#hermDlg{width:min(96vw,44rem);overscroll-behavior:contain}
+body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.cropwrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.crop{position:relative;width:min(70vw,260px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:var(--surface);touch-action:none;cursor:grab}
+.crop img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}
+.crop .hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:.85rem;text-align:center;padding:2rem}
+input[type=range]{width:100%;accent-color:var(--gold);padding:0;border:0;background:none}
 @media(min-width:900px){main{max-width:none;padding:0 2.5rem 6rem}.filters{margin:0 -2.5rem;padding:.9rem 2.5rem}.frow{flex-wrap:wrap;overflow:visible}.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2rem 1.5rem}.search{width:22rem;max-width:22rem}h1{font-size:4rem}.chip{padding:.5rem 1.1rem;font-size:14px}.chip:hover{border-color:var(--gold);color:var(--goldsoft)}.chip.on:hover{color:var(--goldink)}.card{transition:transform .25s ease}.card:hover{transform:translateY(-5px)}.poster{transition:box-shadow .25s ease}.card:hover .poster{box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(227,185,89,.35)}#fab{right:2.5rem;bottom:2.5rem;width:auto;height:3.5rem;border-radius:999px;padding:0 1.6rem;gap:.5rem;font:inherit;font-weight:600}}
 @media(min-width:1800px){.grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}main{padding:0 4rem 6rem}.filters{margin:0 -4rem;padding:.9rem 4rem}}
 </style></head><body><main>
@@ -66,11 +83,19 @@ dialog h2{font-size:1.875rem;font-weight:600;margin:0}.dhead{display:flex;justif
 <div class="dactions"><button class="btn" id="saveBtn">Guardar vídeo</button><button class="cancel" id="cancelBtn">Cancelar</button></div>
 <button class="del" id="delBtn" style="display:none">Quitar del catálogo</button>
 </dialog>
+<dialog id="hermDlg"><div class="dhead"><h2 class="display">Hermandades</h2><button class="x" onclick="closeHerms()">✕</button></div><p class="faint" style="margin:0 0 .5rem">Toca el ✎ de un círculo para ponerle su escudo.</p><div id="hermList"></div></dialog>
+<dialog id="cropDlg"><div class="dhead"><h2 class="display" id="cropTitle">Escudo</h2><button class="x" onclick="closeCrop()">✕</button></div>
+<div class="cropwrap"><div class="crop" id="cropBox"><span class="hint" id="cropHint">Sube una imagen del escudo</span><img id="cropImg" style="display:none"></div>
+<label class="btn" style="cursor:pointer">Subir imagen<input id="cropFile" type="file" accept="image/*" hidden></label>
+<div style="width:100%"><span class="lab" style="font-size:13px;font-weight:600;text-transform:uppercase;color:var(--muted)">Tamaño</span><input id="cropScale" type="range" min="0.4" max="3" step="0.01" value="1"></div>
+<p class="faint" style="margin:0">Arrastra la imagen dentro del círculo para colocarla.</p>
+<div class="dactions" style="width:100%"><button class="btn" id="cropSave">Guardar escudo</button><button class="cancel" onclick="closeCrop()">Cancelar</button></div>
+<button class="del" id="cropDel" style="display:none">Quitar la imagen</button></div></dialog>
 <script>
 const MOM=[['salida','Salida'],['ida','Ida'],['campana','Carrera Oficial'],['vuelta','Vuelta'],['entrada','Entrada'],['otro','Otro']];
 const PAS=[['cristo','Cristo'],['virgen','Virgen'],['ambos','Ambos']];
 const LUZ=[['dia','Día'],['atardecer','Atardecer'],['noche','Noche']];
-const DIA=[['viernes-dolores','Viernes de Dolores'],['sabado-pasion','Sábado de Pasión'],['domingo-ramos','Domingo de Ramos'],['lunes','Lunes Santo'],['martes','Martes Santo'],['miercoles','Miércoles Santo'],['jueves','Jueves Santo'],['viernes','Viernes Santo'],['sabado','Sábado Santo'],['resurreccion','Domingo de Resurrección'],['otro','Otro día']];
+const DIA=[['viernes-dolores','Viernes de Dolores'],['sabado-pasion','Sábado de Pasión'],['domingo-ramos','Domingo de Ramos'],['lunes','Lunes Santo'],['martes','Martes Santo'],['miercoles','Miércoles Santo'],['jueves','Jueves Santo'],['madrugada','Madrugá'],['viernes','Viernes Santo'],['sabado','Sábado Santo'],['resurreccion','Domingo de Resurrección'],['otro','Otro día']];
 const PAL=[['#3b1140','#6d1f5e','#e3b959'],['#2b0d12','#6e1423','#e8c98a'],['#0c2318','#14532d','#d9b45b'],['#0b1226','#1e3a5f','#e3b959'],['#241203','#7c4a12','#f0d48a'],['#1c0a1e','#4a1942','#e8c98a'],['#101820','#274156','#d9b45b'],['#2a0a0a','#7f1d1d','#f0d48a']];
 const FLAME='<svg class="flame" width="0.6em" height="0.6em" viewBox="0 0 24 24" fill="#e3b959" style="margin-left:.12em"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
 let videos=[];try{videos=JSON.parse(localStorage.getItem('cofradeflix')||'[]')}catch(e){}videos.forEach(v=>{if(v.paso==='misterio')v.paso='cristo'});
@@ -84,8 +109,7 @@ function saveAll(){localStorage.setItem('cofradeflix',JSON.stringify(videos))}
 function chip(on,label,fn){return `<button class="chip ${on?'on':''}" onclick="${fn}">${label}</button>`}
 function render(){
  $('title').innerHTML=F.herm?esc(F.herm):F.dia?`<span class="goldsoft">${lab(DIA,F.dia)}</span>`:`<span class="gold">Cofrade</span><span style="color:#fff">Flix</span>${FLAME}`;
- let herms=[...new Set(videos.filter(v=>!F.dia||v.dia===F.dia).map(v=>v.hermandad))].sort((a,b)=>a.localeCompare(b,'es'));
- $('fHerm').innerHTML=chip(!F.herm,'Todas',"setF('herm',null)")+herms.map(h=>chip(F.herm===h,esc(h),`setF('herm',${JSON.stringify(h)})`)).join('')+(herms.length?'':`<span class="faint">${F.dia?'Todavía no hay vídeos este día':'Tus hermandades aparecerán aquí'}</span>`);
+ $('fHerm').innerHTML=chip(!!F.herm,'Hermandades'+(F.herm?' · '+esc(F.herm):''),'openHerms()')+(F.herm?`<button class="clear" onclick="setF('herm',null)">↺ Quitar filtros</button>`:'');
  $('fMain').innerHTML=MOM.map(m=>chip(F.mom===m[0],m[1],`tog('mom','${m[0]}')`)).join('')+'<span class="sep"></span>'+PAS.map(p=>chip(F.paso===p[0],p[1],`tog('paso','${p[0]}')`)).join('')+'<span class="sep"></span>'+LUZ.map(l=>chip(F.luz===l[0],l[1],`tog('luz','${l[0]}')`)).join('')+((F.mom||F.paso||F.luz||F.dia||$('q').value.trim())?`<button class="clear" onclick="clearF()">↺ Quitar filtros</button>`:'');
  $('fDia').innerHTML=DIA.map(d=>chip(F.dia===d[0],d[1],`tog('dia','${d[0]}')`)).join('');
  $('herms').innerHTML=[...new Set(videos.map(v=>v.hermandad))].map(h=>`<option value="${esc(h)}">`).join('');
@@ -101,9 +125,6 @@ function render(){
    <div class="poster" style="background:linear-gradient(150deg,${mid} 0%,${deep} 62%,#0a0610 100%)">
    <img class="thumb" loading="lazy" src="https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg" alt="" onerror="this.remove()">
    <div class="glow" style="background:radial-gradient(ellipse 70% 90% at 50% 108%,${acc}55,transparent 60%)"></div>
-   <div class="arch" style="top:16%;height:115%;width:46%;border-color:${acc}66;box-shadow:inset 0 0 34px ${acc}33"></div>
-   <div class="arch" style="top:24%;height:105%;width:34%;border-color:${acc}38"></div>
-   <span class="initial display" style="color:${acc};text-shadow:0 0 26px ${acc}88">${esc((v.hermandad.trim()[0]||'C').toUpperCase())}</span>
    <span class="pyear display">${v.year}</span><span class="pluz">${lab(LUZ,v.luz)}</span></div>
    <div class="meta">${F.herm?'':`<p class="herm">${esc(v.hermandad)}</p>`}<h3>${esc(v.title)}</h3>
    <p class="sub">${v.dia!=='otro'?lab(DIA,v.dia)+' · ':''}${lab(MOM,v.momento)} · ${lab(PAS,v.paso)}</p></div></a>
@@ -111,8 +132,62 @@ function render(){
   html+='</div></section>'}
  $('app').innerHTML=html;
 }
+
+let escudos={};try{escudos=JSON.parse(localStorage.getItem('cofradeflix-escudos')||'{}')}catch(e){}
+function saveEsc(){try{localStorage.setItem('cofradeflix-escudos',JSON.stringify(escudos))}catch(e){alert('La imagen es demasiado grande para guardarla. Prueba con una más pequeña.')}}
+function initials(n){let w=n.replace(/^(la|el|los|las|de|del)\s+/i,'').split(/\s+/).filter(x=>!/^(de|del|la|el|y)$/i.test(x));return ((w[0]||'C')[0]+(w[1]?w[1][0]:'')).toUpperCase()}
+function shieldHTML(h){const[deep,mid,acc]=pal(h);let e=escudos[h];
+ if(e&&e.img){let st=e.ar>=1?'height:100%;width:auto':'width:100%;height:auto';
+  return `<span class="shield" style="background:${deep};border-color:${acc}"><img src="${e.img}" style="${st};transform:translate(calc(-50% + ${e.x}%),calc(-50% + ${e.y}%)) scale(${e.s})"></span>`}
+ return `<span class="shield" style="background:linear-gradient(150deg,${mid},${deep});border-color:${acc};color:${acc}">${esc(initials(h))}</span>`}
+let scrollY0=0;
+function lockScroll(){if(document.body.classList.contains('lock'))return;scrollY0=window.scrollY;document.body.style.top=(-scrollY0)+'px';document.body.classList.add('lock')}
+function unlockScroll(){document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,scrollY0)}
+function openHerms(){
+ let html='';
+ for(const d of DIA){
+  let hs=[...new Set(videos.filter(v=>v.dia===d[0]).map(v=>v.hermandad))].sort((a,b)=>a.localeCompare(b,'es'));
+  html+=`<div class="dayhead"><h3>${d[1]}</h3><span></span></div>`;
+  if(!hs.length){html+=`<p class="faint" style="margin:.4rem 0 0">Todavía no tienes ninguna</p>`;continue}
+  html+='<div class="hermgrid">'+hs.map(h=>{let n=videos.filter(v=>v.hermandad===h).length;let q=JSON.stringify(h).replace(/"/g,'&quot;');
+   return `<div class="hermitem ${F.herm===h?'on':''}"><button class="editsc" title="Editar escudo" onclick="openCrop(${q})">✎</button><button style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:0" onclick="pickHerm(${q})">${shieldHTML(h)}<span class="hermname">${esc(h)}</span><span class="hermcount">${n} vídeo${n===1?'':'s'}</span></button></div>`}).join('')+'</div>';
+ }
+ $('hermList').innerHTML=html;lockScroll();$('hermDlg').showModal();
+}
+function closeHerms(){$('hermDlg').close();unlockScroll()}
+function pickHerm(h){F.herm=h;closeHerms();render()}
+let cropHerm=null,cropData=null;
+function cropApply(){let img=$('cropImg');if(!cropData)return;
+ img.style.cssText=(cropData.ar>=1?'height:100%;width:auto':'width:100%;height:auto')+`;transform:translate(calc(-50% + ${cropData.x}%),calc(-50% + ${cropData.y}%)) scale(${cropData.s})`;
+ $('cropScale').value=cropData.s}
+function openCrop(h){cropHerm=h;$('cropTitle').textContent='Escudo de '+h;
+ let e=escudos[h];cropData=e?{...e}:null;
+ $('cropImg').style.display=e?'block':'none';$('cropHint').style.display=e?'none':'flex';
+ $('cropDel').style.display=e?'block':'none';if(e){$('cropImg').src=e.img;cropApply()}
+ $('cropDlg').showModal()}
+function closeCrop(){$('cropDlg').close()}
+$('cropFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{let im=new Image();im.onload=()=>{let m=800,sc=Math.min(1,m/Math.max(im.width,im.height));
+   let c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   cropData={img:c.toDataURL('image/png'),ar:im.width/im.height,x:0,y:0,s:1};
+   $('cropImg').src=cropData.img;$('cropImg').style.display='block';$('cropHint').style.display='none';cropApply()};
+  im.src=r.result};r.readAsDataURL(f);e.target.value=''};
+$('cropScale').oninput=e=>{if(cropData){cropData.s=parseFloat(e.target.value);cropApply()}};
+(function(){let drag=null;let box=$('cropBox');
+ box.addEventListener('pointerdown',e=>{if(!cropData)return;drag={px:e.clientX,py:e.clientY,x:cropData.x,y:cropData.y};box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',e=>{if(!drag)return;let img=$('cropImg'),r=img.getBoundingClientRect();
+  cropData.x=drag.x+(e.clientX-drag.px)/r.width*100*cropData.s;
+  cropData.y=drag.y+(e.clientY-drag.py)/r.height*100*cropData.s;cropApply()});
+ box.addEventListener('pointerup',()=>drag=null);box.addEventListener('pointercancel',()=>drag=null)})();
+$('cropSave').onclick=()=>{if(!cropData){alert('Primero sube una imagen.');return}
+ escudos[cropHerm]=cropData;saveEsc();closeCrop();openHermsRefresh()};
+$('cropDel').onclick=()=>{delete escudos[cropHerm];saveEsc();closeCrop();openHermsRefresh()};
+function openHermsRefresh(){let was=$('hermDlg').open;if(was)$('hermDlg').close();openHerms()}
+$('hermDlg').addEventListener('cancel',()=>unlockScroll());
+
 function setF(k,v){F[k]=v;render()}function tog(k,v){F[k]=F[k]===v?null:v;render()}
-function clearF(){F.mom=F.paso=F.luz=F.dia=null;$('q').value='';render()}
+function clearF(){F.herm=F.mom=F.paso=F.luz=F.dia=null;$('q').value='';render()}
 $('q').addEventListener('input',render);
 function draftChips(){
  $('cDia').innerHTML=DIA.map(d=>chip(draft.dia===d[0],d[1],`draft.dia='${d[0]}';draftChips()`)).join('');
@@ -135,8 +210,8 @@ $('saveBtn').onclick=()=>{let id=yt($('dLink').value);if(!id){$('formErr').textC
  let v={id:editing||Date.now().toString(),youtubeId:id,title,hermandad:herm,year,...draft};
  videos=editing?videos.map(x=>x.id===editing?v:x):[...videos,v];saveAll();$('dlg').close();render()};
 $('delBtn').onclick=()=>{if(confirm('¿Seguro que lo quitas?')){videos=videos.filter(v=>v.id!==editing);saveAll();$('dlg').close();render()}};
-$('exp').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(videos,null,2)],{type:'application/json'}));a.download='cofradeflix-copia.json';a.click()};
-$('imp').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d)){videos=d;saveAll();render()}}catch(_){alert('Ese archivo no vale.')}};
+$('exp').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({videos,escudos},null,2)],{type:'application/json'}));a.download='cofradeflix-copia.json';a.click()};
+$('imp').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d)){videos=d;saveAll();render()}else if(d&&Array.isArray(d.videos)){videos=d.videos;escudos=d.escudos||{};saveAll();saveEsc();render()}}catch(_){alert('Ese archivo no vale.')}};
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
