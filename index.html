@@ -45,7 +45,6 @@ dialog h2{font-size:1.875rem;font-weight:600;margin:0}.dhead{display:flex;justif
 
 .hermgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:1.1rem .6rem;margin:.6rem 0 1.4rem}
 .hermitem{position:relative;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:.3rem .1rem;border-radius:1rem}
-.hermitem:hover{background:rgba(232,201,138,.07)}
 .shield{position:relative;overflow:hidden;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.45rem;font-weight:700;border:2px solid;box-shadow:0 6px 18px rgba(0,0,0,.4);flex-shrink:0}
 .shield img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}
 .hermitem.on .shield{outline:2px solid var(--gold);outline-offset:3px}
@@ -87,7 +86,7 @@ input[type=range]{width:100%;accent-color:var(--gold);padding:0;border:0;backgro
 <dialog id="cropDlg"><div class="dhead"><h2 class="display" id="cropTitle">Escudo</h2><button class="x" onclick="closeCrop()">✕</button></div>
 <div class="cropwrap"><div class="crop" id="cropBox"><span class="hint" id="cropHint">Sube una imagen del escudo</span><img id="cropImg" style="display:none"></div>
 <label class="btn" style="cursor:pointer">Subir imagen<input id="cropFile" type="file" accept="image/*" hidden></label>
-<div style="width:100%"><span class="lab" style="font-size:13px;font-weight:600;text-transform:uppercase;color:var(--muted)">Tamaño</span><input id="cropScale" type="range" min="0.4" max="3" step="0.01" value="1"></div>
+<div style="width:100%"><span style="font-size:13px;font-weight:600;text-transform:uppercase;color:var(--muted)">Tamaño</span><input id="cropScale" type="range" min="0.4" max="3" step="0.01" value="1"></div>
 <p class="faint" style="margin:0">Arrastra la imagen dentro del círculo para colocarla.</p>
 <div class="dactions" style="width:100%"><button class="btn" id="cropSave">Guardar escudo</button><button class="cancel" onclick="closeCrop()">Cancelar</button></div>
 <button class="del" id="cropDel" style="display:none">Quitar la imagen</button></div></dialog>
@@ -105,6 +104,8 @@ const lab=(l,v)=>(l.find(x=>x[0]===v)||[v,v])[1];
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function pal(n){let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
 function yt(u){u=(u||'').trim();if(/^[A-Za-z0-9_-]{11}$/.test(u))return u;let m=u.match(/(?:youtube\.com|youtube-nocookie\.com)\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)([A-Za-z0-9_-]{11})/)||u.match(/youtu\.be\/([A-Za-z0-9_-]{11})/);return m?m[1]:null}
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+function ytLink(id){let web='https://www.youtube.com/watch?v='+id;return IS_ANDROID?'intent://www.youtube.com/watch?v='+id+'#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url='+encodeURIComponent(web)+';end':web}
 function saveAll(){localStorage.setItem('cofradeflix',JSON.stringify(videos))}
 function chip(on,label,fn){return `<button class="chip ${on?'on':''}" onclick="${fn}">${label}</button>`}
 function render(){
@@ -121,7 +122,7 @@ function render(){
  let years=[...new Set(list.map(v=>v.year))].sort((a,b)=>b-a);let html='';
  for(const y of years){html+=`<section><div class="yearhead"><h2 class="display">${y}</h2><span></span></div><div class="grid">`;
   for(const v of list.filter(v=>v.year===y)){const[deep,mid,acc]=pal(v.hermandad);
-   html+=`<article class="card"><a href="https://www.youtube.com/watch?v=${v.youtubeId}" target="_blank" rel="noopener">
+   html+=`<article class="card"><a href="${ytLink(v.youtubeId)}" ${IS_ANDROID?'':'target="_blank" rel="noopener"'}>
    <div class="poster" style="background:linear-gradient(150deg,${mid} 0%,${deep} 62%,#0a0610 100%)">
    <img class="thumb" loading="lazy" src="https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg" alt="" onerror="this.remove()">
    <div class="glow" style="background:radial-gradient(ellipse 70% 90% at 50% 108%,${acc}55,transparent 60%)"></div>
@@ -183,7 +184,7 @@ $('cropScale').oninput=e=>{if(cropData){cropData.s=parseFloat(e.target.value);cr
 $('cropSave').onclick=()=>{if(!cropData){alert('Primero sube una imagen.');return}
  escudos[cropHerm]=cropData;saveEsc();closeCrop();openHermsRefresh()};
 $('cropDel').onclick=()=>{delete escudos[cropHerm];saveEsc();closeCrop();openHermsRefresh()};
-function openHermsRefresh(){let was=$('hermDlg').open;if(was)$('hermDlg').close();openHerms()}
+function openHermsRefresh(){if($('hermDlg').open)$('hermDlg').close();openHerms()}
 $('hermDlg').addEventListener('cancel',()=>unlockScroll());
 
 function setF(k,v){F[k]=v;render()}function tog(k,v){F[k]=F[k]===v?null:v;render()}
